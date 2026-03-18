@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix &amp; Tensor Playground</title>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --card: #1a1d27;
+            --border: #2a2d3a;
+            --accent: #6c63ff;
+            --accent-hover: #5a52e0;
+            --text: #e4e4e7;
+            --text-muted: #9ca3af;
+            --success: #22c55e;
+            --error: #ef4444;
+            --input-bg: #12141c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 1rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6c63ff, #48bfe3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p { color: var(--text-muted); margin-top: .4rem; font-size: .95rem; }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: .5rem;
+            padding: 1rem;
+        }
+
+        .tab-btn {
+            padding: .6rem 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: .95rem;
+            transition: all .2s;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1rem 3rem;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        label {
+            display: block;
+            font-size: .85rem;
+            color: var(--text-muted);
+            margin-bottom: .3rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: .55rem .75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--text);
+            font-size: .9rem;
+            margin-bottom: .8rem;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+        }
+
+        textarea { resize: vertical; font-family: 'Courier New', monospace; }
+
+        .row { display: flex; gap: 1rem; }
+        .row > * { flex: 1; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: .6rem 1.4rem;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            font-size: .95rem;
+            cursor: pointer;
+            transition: background .2s;
+            font-weight: 500;
+        }
+
+        .btn:hover { background: var(--accent-hover); }
+        .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        .btn-row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+
+        .result-box {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            min-height: 60px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            font-size: .9rem;
+            line-height: 1.5;
+        }
+
+        .result-box.error { border-color: var(--error); color: var(--error); }
+        .result-box.success { border-color: var(--success); }
+
+        .matrix-grid {
+            display: inline-grid;
+            gap: 4px;
+            margin: .5rem 0;
+        }
+
+        .matrix-grid input {
+            width: 70px;
+            text-align: center;
+            margin-bottom: 0;
+            padding: .4rem;
+        }
+
+        .dim-row {
+            display: flex;
+            gap: .75rem;
+            align-items: end;
+            margin-bottom: .75rem;
+        }
+
+        .dim-row > div { width: 80px; }
+        .dim-row .btn { margin-bottom: .8rem; }
+
+        .op-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .4rem;
+            margin-bottom: 1rem;
+        }
+
+        .op-btn {
+            padding: .4rem .8rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--input-bg);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: .82rem;
+            transition: all .15s;
+        }
+
+        .op-btn:hover, .op-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .section-label {
+            font-size: .9rem;
+            font-weight: 600;
+            margin-bottom: .5rem;
+            color: var(--text);
+        }
+
+        .scalar-input {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            margin-bottom: .8rem;
+        }
+
+        .scalar-input input { width: 100px; margin-bottom: 0; }
+        .scalar-input label { margin-bottom: 0; }
+
+        .help-text { font-size: .78rem; color: var(--text-muted); margin-bottom: .5rem; }
+
+        @media (max-width: 640px) {
+            .row { flex-direction: column; gap: .5rem; }
+            .matrix-grid input { width: 55px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Matrix &amp; Tensor Playground</h1>
+        <p>Powered by Rust, ndarray &amp; Actix Web</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('matrix')">Matrices</button>
+        <button class="tab-btn" onclick="switchTab('tensor')">Tensors</button>
+    </div>
+
+    <!-- ===================== MATRIX TAB ===================== -->
+    <div id="tab-matrix" class="tab-content active">
+        <div class="container">
+            <div class="card">
+                <h3>Matrix A</h3>
+                <div class="dim-row">
+                    <div><label>Rows</label><input type="number" id="ma-rows" value="2" min="1" max="10"></div>
+                    <div><label>Cols</label><input type="number" id="ma-cols" value="2" min="1" max="10"></div>
+                    <button class="btn" onclick="buildMatrixGrid('a')">Build Grid</button>
+                    <button class="btn" style="background:#2a2d3a" onclick="randomFill('a')">Random</button>
+                </div>
+                <div id="grid-a" class="matrix-grid"></div>
+            </div>
+
+            <div class="card" id="card-matrix-b">
+                <h3>Matrix B <span style="font-weight:400;color:var(--text-muted)">(for binary ops)</span></h3>
+                <div class="dim-row">
+                    <div><label>Rows</label><input type="number" id="mb-rows" value="2" min="1" max="10"></div>
+                    <div><label>Cols</label><input type="number" id="mb-cols" value="2" min="1" max="10"></div>
+                    <button class="btn" onclick="buildMatrixGrid('b')">Build Grid</button>
+                    <button class="btn" style="background:#2a2d3a" onclick="randomFill('b')">Random</button>
+                </div>
+                <div id="grid-b" class="matrix-grid"></div>
+            </div>
+
+            <div class="card">
+                <h3>Operation</h3>
+                <div class="section-label">Unary (Matrix A only)</div>
+                <div class="op-group" id="mat-unary-ops">
+                    <button class="op-btn" data-op="transpose">Transpose</button>
+                    <button class="op-btn" data-op="determinant">Determinant</button>
+                    <button class="op-btn" data-op="inverse">Inverse</button>
+                    <button class="op-btn" data-op="trace">Trace</button>
+                    <button class="op-btn" data-op="negate">Negate</button>
+                    <button class="op-btn" data-op="scalar_multiply">Scalar ×</button>
+                    <button class="op-btn" data-op="scalar_add">Scalar +</button>
+                    <button class="op-btn" data-op="power2">A²</button>
+                    <button class="op-btn" data-op="element_abs">|A|</button>
+                    <button class="op-btn" data-op="element_sqrt">√A</button>
+                    <button class="op-btn" data-op="frobenius_norm">Frobenius Norm</button>
+                    <button class="op-btn" data-op="rank">Rank</button>
+                    <button class="op-btn" data-op="eigenvalues">Eigenvalues (2×2)</button>
+                    <button class="op-btn" data-op="reshape">Reshape</button>
+                </div>
+                <div class="section-label">Binary (A and B)</div>
+                <div class="op-group" id="mat-binary-ops">
+                    <button class="op-btn" data-op="add">A + B</button>
+                    <button class="op-btn" data-op="subtract">A − B</button>
+                    <button class="op-btn" data-op="multiply">A × B</button>
+                    <button class="op-btn" data-op="element_multiply">A ⊙ B</button>
+                    <button class="op-btn" data-op="element_divide">A ⊘ B</button>
+                </div>
+                <div class="scalar-input" id="mat-scalar-row" style="display:none">
+                    <label>Scalar:</label>
+                    <input type="number" id="mat-scalar" value="2" step="any">
+                </div>
+                <div class="btn-row">
+                    <button class="btn" id="mat-compute-btn" onclick="computeMatrix()">Compute</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Result</h3>
+                <div id="mat-result" class="result-box">Select an operation and click Compute.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== TENSOR TAB ===================== -->
+    <div id="tab-tensor" class="tab-content">
+        <div class="container">
+            <div class="card">
+                <h3>Tensor A</h3>
+                <label>Shape (comma-separated, e.g. 2,3,4)</label>
+                <input type="text" id="ta-shape" value="2,3" placeholder="2,3,4">
+                <label>Data (comma-separated, row-major order)</label>
+                <textarea id="ta-data" rows="3" placeholder="1,2,3,4,5,6">1,2,3,4,5,6</textarea>
+                <button class="btn" style="background:#2a2d3a;margin-top:.3rem" onclick="randomTensor('a')">Random Fill</button>
+            </div>
+
+            <div class="card" id="card-tensor-b">
+                <h3>Tensor B <span style="font-weight:400;color:var(--text-muted)">(for binary ops)</span></h3>
+                <label>Shape</label>
+                <input type="text" id="tb-shape" value="2,3" placeholder="2,3,4">
+                <label>Data</label>
+                <textarea id="tb-data" rows="3" placeholder="7,8,9,10,11,12">7,8,9,10,11,12</textarea>
+                <button class="btn" style="background:#2a2d3a;margin-top:.3rem" onclick="randomTensor('b')">Random Fill</button>
+            </div>
+
+            <div class="card">
+                <h3>Operation</h3>
+                <div class="section-label">Unary (Tensor A only)</div>
+                <div class="op-group" id="ten-unary-ops">
+                    <button class="op-btn" data-op="negate">Negate</button>
+                    <button class="op-btn" data-op="abs">Abs</button>
+                    <button class="op-btn" data-op="sqrt">Sqrt</button>
+                    <button class="op-btn" data-op="exp">Exp</button>
+                    <button class="op-btn" data-op="log">Log</button>
+                    <button class="op-btn" data-op="scalar_multiply">Scalar ×</button>
+                    <button class="op-btn" data-op="scalar_add">Scalar +</button>
+                    <button class="op-btn" data-op="sum">Sum</button>
+                    <button class="op-btn" data-op="mean">Mean</button>
+                    <button class="op-btn" data-op="max">Max</button>
+                    <button class="op-btn" data-op="min">Min</button>
+                    <button class="op-btn" data-op="norm">Norm</button>
+                </div>
+                <div class="section-label">Binary (A and B)</div>
+                <div class="op-group" id="ten-binary-ops">
+                    <button class="op-btn" data-op="add">A + B</button>
+                    <button class="op-btn" data-op="subtract">A − B</button>
+                    <button class="op-btn" data-op="element_multiply">A ⊙ B</button>
+                    <button class="op-btn" data-op="element_divide">A ⊘ B</button>
+                </div>
+                <div class="scalar-input" id="ten-scalar-row" style="display:none">
+                    <label>Scalar:</label>
+                    <input type="number" id="ten-scalar" value="2" step="any">
+                </div>
+                <div class="scalar-input" id="ten-axis-row" style="display:none">
+                    <label>Axis (optional):</label>
+                    <input type="number" id="ten-axis" value="" min="0" placeholder="none">
+                </div>
+                <div class="btn-row">
+                    <button class="btn" id="ten-compute-btn" onclick="computeTensor()">Compute</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Result</h3>
+                <div id="ten-result" class="result-box">Select an operation and click Compute.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /* ====== Tab switching ====== */
+    function switchTab(name) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+        document.querySelector(`.tab-btn[onclick*="${name}"]`).classList.add('active');
+    }
+
+    /* ====== Matrix grids ====== */
+    function buildMatrixGrid(which) {
+        const rows = parseInt(document.getElementById(`m${which}-rows`).value) || 2;
+        const cols = parseInt(document.getElementById(`m${which}-cols`).value) || 2;
+        const grid = document.getElementById(`grid-${which}`);
+        grid.innerHTML = '';
+        grid.style.gridTemplateColumns = `repeat(${cols}, 70px)`;
+        for (let i = 0; i < rows * cols; i++) {
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.step = 'any';
+            inp.value = '0';
+            inp.dataset.idx = i;
+            grid.appendChild(inp);
+        }
+    }
+
+    function randomFill(which) {
+        const grid = document.getElementById(`grid-${which}`);
+        if (!grid.children.length) buildMatrixGrid(which);
+        Array.from(grid.querySelectorAll('input')).forEach(inp => {
+            inp.value = (Math.random() * 20 - 10).toFixed(2);
+        });
+    }
+
+    function readMatrix(which) {
+        const rows = parseInt(document.getElementById(`m${which}-rows`).value);
+        const cols = parseInt(document.getElementById(`m${which}-cols`).value);
+        const grid = document.getElementById(`grid-${which}`);
+        const inputs = grid.querySelectorAll('input');
+        const data = Array.from(inputs).map(i => parseFloat(i.value) || 0);
+        return { rows, cols, data };
+    }
+
+    function randomTensor(which) {
+        const shapeStr = document.getElementById(`t${which}-shape`).value;
+        const shape = shapeStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+        const total = shape.reduce((a, b) => a * b, 1);
+        const data = [];
+        for (let i = 0; i < total; i++) data.push((Math.random() * 20 - 10).toFixed(2));
+        document.getElementById(`t${which}-data`).value = data.join(', ');
+    }
+
+    /* ====== Init grids ====== */
+    buildMatrixGrid('a');
+    buildMatrixGrid('b');
+
+    /* ====== Operation selection ====== */
+    let matSelectedOp = null;
+    let matOpType = null;
+    let tenSelectedOp = null;
+    let tenOpType = null;
+
+    document.querySelectorAll('#mat-unary-ops .op-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#mat-unary-ops .op-btn, #mat-binary-ops .op-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            matSelectedOp = btn.dataset.op;
+            matOpType = 'unary';
+            const needsScalar = ['scalar_multiply', 'scalar_add', 'reshape'].includes(matSelectedOp);
+            document.getElementById('mat-scalar-row').style.display = needsScalar ? 'flex' : 'none';
+        });
+    });
+
+    document.querySelectorAll('#mat-binary-ops .op-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#mat-unary-ops .op-btn, #mat-binary-ops .op-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            matSelectedOp = btn.dataset.op;
+            matOpType = 'binary';
+            document.getElementById('mat-scalar-row').style.display = 'none';
+        });
+    });
+
+    document.querySelectorAll('#ten-unary-ops .op-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#ten-unary-ops .op-btn, #ten-binary-ops .op-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            tenSelectedOp = btn.dataset.op;
+            tenOpType = 'unary';
+            const needsScalar = ['scalar_multiply', 'scalar_add'].includes(tenSelectedOp);
+            const needsAxis = ['sum', 'mean'].includes(tenSelectedOp);
+            document.getElementById('ten-scalar-row').style.display = needsScalar ? 'flex' : 'none';
+            document.getElementById('ten-axis-row').style.display = needsAxis ? 'flex' : 'none';
+        });
+    });
+
+    document.querySelectorAll('#ten-binary-ops .op-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#ten-unary-ops .op-btn, #ten-binary-ops .op-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            tenSelectedOp = btn.dataset.op;
+            tenOpType = 'binary';
+            document.getElementById('ten-scalar-row').style.display = 'none';
+            document.getElementById('ten-axis-row').style.display = 'none';
+        });
+    });
+
+    /* ====== Matrix compute ====== */
+    async function computeMatrix() {
+        const resultEl = document.getElementById('mat-result');
+        resultEl.className = 'result-box';
+        if (!matSelectedOp) { resultEl.textContent = 'Please select an operation first.'; return; }
+
+        let body, url;
+        if (matOpType === 'unary') {
+            url = '/api/matrix/unary';
+            const scalar = parseFloat(document.getElementById('mat-scalar').value);
+            body = { matrix: readMatrix('a'), operation: matSelectedOp, scalar: isNaN(scalar) ? null : scalar };
+        } else {
+            url = '/api/matrix/binary';
+            body = { matrix_a: readMatrix('a'), matrix_b: readMatrix('b'), operation: matSelectedOp };
+        }
+
+        resultEl.textContent = 'Computing...';
+        try {
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const data = await res.json();
+            if (data.error) {
+                resultEl.className = 'result-box error';
+                resultEl.textContent = 'Error: ' + data.error;
+            } else if (data.scalar_result !== null && data.scalar_result !== undefined) {
+                resultEl.className = 'result-box success';
+                resultEl.textContent = 'Result: ' + data.scalar_result;
+            } else {
+                resultEl.className = 'result-box success';
+                resultEl.textContent = `Result (${data.rows}×${data.cols}):\n` + formatMatrix(data.data);
+            }
+        } catch (e) {
+            resultEl.className = 'result-box error';
+            resultEl.textContent = 'Request failed: ' + e.message;
+        }
+    }
+
+    function formatMatrix(data) {
+        if (!data || !data.length) return '(empty)';
+        const strs = data.map(row => row.map(v => {
+            const s = typeof v === 'number' ? (Number.isInteger(v) ? v.toString() : v.toFixed(4)) : String(v);
+            return s;
+        }));
+        const maxLen = Math.max(...strs.flat().map(s => s.length));
+        return strs.map(row => '│ ' + row.map(s => s.padStart(maxLen)).join('  ') + ' │').join('\n');
+    }
+
+    /* ====== Tensor compute ====== */
+    async function computeTensor() {
+        const resultEl = document.getElementById('ten-result');
+        resultEl.className = 'result-box';
+        if (!tenSelectedOp) { resultEl.textContent = 'Please select an operation first.'; return; }
+
+        function readTensor(which) {
+            const shape = document.getElementById(`t${which}-shape`).value.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+            const data = document.getElementById(`t${which}-data`).value.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+            return { shape, data };
+        }
+
+        let body, url;
+        if (tenOpType === 'unary') {
+            url = '/api/tensor/unary';
+            const scalar = parseFloat(document.getElementById('ten-scalar').value);
+            const axisVal = document.getElementById('ten-axis').value;
+            const axis = axisVal !== '' ? parseInt(axisVal) : null;
+            body = { tensor: readTensor('a'), operation: tenSelectedOp, scalar: isNaN(scalar) ? null : scalar, axis: isNaN(axis) ? null : axis };
+        } else {
+            url = '/api/tensor/binary';
+            body = { tensor_a: readTensor('a'), tensor_b: readTensor('b'), operation: tenSelectedOp };
+        }
+
+        resultEl.textContent = 'Computing...';
+        try {
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const data = await res.json();
+            if (data.error) {
+                resultEl.className = 'result-box error';
+                resultEl.textContent = 'Error: ' + data.error;
+            } else if (data.scalar_result !== null && data.scalar_result !== undefined) {
+                resultEl.className = 'result-box success';
+                resultEl.textContent = 'Result: ' + data.scalar_result;
+            } else {
+                resultEl.className = 'result-box success';
+                resultEl.textContent = `Shape: [${data.shape.join(', ')}]\nData: [${data.data.map(v => typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(4)) : v).join(', ')}]`;
+            }
+        } catch (e) {
+            resultEl.className = 'result-box error';
+            resultEl.textContent = 'Request failed: ' + e.message;
+        }
+    }
+    </script>
+</body>
+</html>
